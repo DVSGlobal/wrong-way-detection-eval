@@ -5,7 +5,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 DATASET = "DVSGlobal/wrong-way-detection-eval"
-HEAVY = ("boxes/*", "pictures.parquet")
+HEAVY = ("boxes/*", "pictures.parquet", "videos/*")
 
 
 def download(need=None):
