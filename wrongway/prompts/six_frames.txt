@@ -1,0 +1,12 @@
+A fixed camera looks down a one-way street. {hidden}{street}
+
+The six pictures below are in time order. A magenta box marks one vehicle. Work out what that vehicle does.
+
+[six frames]
+
+Answer with one JSON object and nothing else:
+{"direction": "with_traffic" | "against_traffic" | "none", "gear": "forward" | "reverse" | "unclear", "verdict": "wrong_way" | "backing_up" | "turning" | "legal" | "not_moving", "confidence": 0-100, "why": "at most 15 words"}
+
+direction: where the vehicle travels along the street, compared with legal traffic.
+gear: forward if its front leads, reverse if its rear leads.
+verdict: wrong_way = drives front-first along the street against legal traffic, even if it then parks or turns in. backing_up = moves rear-first against legal traffic, for example to park. turning = only turns into or out of a driveway, or crosses the street. legal = travels along the street with legal traffic. not_moving = parked or stopped, or the box does not follow one moving vehicle.

@@ -1,0 +1,6 @@
+This picture comes from a fixed street camera. {hidden}Look at the vehicle in the middle. Which end of it is on the left side of the picture: its front or its rear?
+
+[photo]
+
+Answer with one JSON object and nothing else:
+{"left_end": "front" | "rear" | "unclear", "confidence": 0-100}

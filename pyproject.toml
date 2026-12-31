@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wrongway"
+version = "1.0.0"
+description = "Catching vehicles that go the wrong way on a one-way street: trackers, vision models and the alarm itself"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "DVSGlobal Lab" }]
+dependencies = ["huggingface_hub>=1.0", "numpy>=2.0", "pyarrow>=18"]
+
+[project.optional-dependencies]
+# To score a tracker. Other versions of Ultralytics can give slightly different paths
+trackers = ["lap>=0.5.12", "scipy>=1.14", "ultralytics==8.4.69"]
+# To score a vision model
+models = ["anthropic>=0.80"]
+# To use it on your own video
+video = ["wrongway[trackers,models]", "av>=14", "opencv-python>=4.10", "torch>=2.8", "transformers>=5.12"]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+wrongway = "wrongway.cli:main"
+
+[project.urls]
+Article = "https://dvsglobal.ai/blog/detect-wrong-way-vehicles/"
+Dataset = "https://huggingface.co/datasets/DVSGlobal/wrong-way-detection-eval"
+
+[tool.setuptools.packages.find]
+include = ["wrongway*"]
+
+[tool.setuptools.package-data]
+wrongway = ["prompts/*.txt"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+ignore = ["B905"]  # zip() without strict=
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

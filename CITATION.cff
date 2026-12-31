@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this code or its data, please cite it.
+title: Wrong-Way Detection Eval
+type: software
+authors:
+  - name: DVSGlobal Lab
+    website: https://dvsglobal.ai
+url: https://dvsglobal.ai/blog/detect-wrong-way-vehicles/
+repository-code: https://github.com/DVSGlobal/wrong-way-detection-eval
+license: Apache-2.0
+version: 1.0.0
+date-released: 2026-12-30

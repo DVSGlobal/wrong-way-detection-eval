@@ -2,51 +2,26 @@
 
 What does it take to catch vehicles going the wrong way on a one-way street, in real time, on a single mid-tier GPU? And how do you tell them apart from the ones that are just backing up to park?
 
-We tested it on 236 hours of video from one fixed camera over a one-way residential street in Honduras. 93 vehicles went the wrong way.
+[Article](https://dvsglobal.ai/blog/detect-wrong-way-vehicles/) · [Dataset](https://huggingface.co/datasets/DVSGlobal/wrong-way-detection-eval) · [How we measured](docs/evaluation.md) · [Test your own model or tracker](docs/test-your-own.md)
 
-[Write-up](https://dvsglobal.ai/blog/detect-wrong-way-vehicles/) · [Dataset](https://huggingface.co/datasets/DVSGlobal/wrong-way-detection-eval) · [Test your own model or tracker](#test-your-own)
+| Going the wrong way | Just backing up to park |
+|:---:|:---:|
+| ![A blue SUV drives up the street, against the arrow](assets/wrong-way.gif) | ![A pickup moves against the arrow in reverse](assets/backing-up.gif) |
+| The front goes first | The rear goes first |
 
-## Key findings
-
-- How you link the boxes matters more than the detector. With its default settings, BoT-SORT caught 62 of 85 wrong-way vehicles. With three changes, it caught **84**.
-- Most of the false alarms are vehicles backing up, and a vision model can tell. With **Claude Opus 5.6** checking every alarm, they go from 5.9 a day to **0.7**, and the system still catches **83 of 85**, for around $42 a year.
-- Local models came close. **Qwen4 35B-A3B**, on our own GPU, leaves 0.6 false alarms a day and catches 81.
-
-## Quick start
-
-```bash
-git clone https://github.com/DVSGlobal/wrong-way-detection-eval
-cd wrong-way-detection-eval
-pip install -r requirements.txt
-
-python evaluate.py                          # the tables below, from the published answers
-python evaluate.py --tracker tracking.py    # links 11 million boxes and counts the alarms
-python evaluate.py --model claude-opus-5-6  # asks a vision model about the same 163 alarms
-```
-
-The data downloads itself from Hugging Face the first time.
-
-## On your own video
-
-```bash
-python run.py street.mp4                             # the wrong way is toward the left side of the picture
-python run.py street.mp4 --wrong-way right           # ... or toward the right
-python run.py street.mp4 --check claude-opus-5-6     # a vision model checks every alarm
-```
-
-To use Claude, here or in `evaluate.py`, sign in first:
-
-```bash
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
-
-To use a local model that can see pictures, start a [llama.cpp](https://github.com/ggml-org/llama.cpp) server and add its address: `--check any-name --url http://127.0.0.1:8080`.
-
-It works on recorded video from a fixed camera. We only tested one street, so expect to change some settings for yours, like how much the boxes grow (`BIGGER`, in `tracking.py`) and how far a vehicle has to move before the alarm goes off (`SHIFT`, in `rule.py`). `--save folder` saves the pictures that the model gets. `--street` tells it how legal traffic moves. For our street we wrote: “Legal traffic always comes from the far end of the street (upper left of the picture) and drives toward the camera (lower right).”
+We tested it on 236 hours of video from one fixed camera over a one-way residential street in Honduras. The first day was for choosing settings. On the others, 85 vehicles went the wrong way.
 
 ## Results
 
-**Trackers.** All of them get the same boxes, from RF-DETR medium. Wrong-way vehicles caught, of 85:
+| System | Wrong-way vehicles caught | False alarms a day |
+|---|---:|---:|
+| RF-DETR medium + BoT-SORT | **84** of 85 | 5.9 |
+| RF-DETR medium + BoT-SORT + Claude Opus 5.6 | 83 of 85 | 0.7 |
+| RF-DETR medium + BoT-SORT + Qwen4 35B-A3B, on our own GPU | 81 of 85 | **0.6** |
+
+### Trackers
+
+How you link the boxes matters more than the detector. All of these got the same boxes, from RF-DETR medium. Wrong-way vehicles caught, of 85:
 
 | Tracker | Default settings | Tuned | False alarms a day, tuned |
 |---|---:|---:|---:|
@@ -59,73 +34,71 @@ It works on recorded video from a fixed camera. We only tested one street, so ex
 | Ultralytics Tracker | 75 | 79 | 5.9 |
 | TrackTrack, with its AI off | 5 | 78 | 6.2 |
 
-**Vision models.** Mistakes in the same 163 alarms. The number in parentheses is what 1,000 alarms cost:
+### Vision models
+
+Most of the false alarms are vehicles backing up, and a vision model can tell. Mistakes in the same 163 alarms, and what 1,000 alarms cost:
 
 | Model | One photo | Six frames | Photo, then six frames if unsure |
 |---|---:|---:|---:|
 | Claude Fable 5.2 | 18 ($12.50) | 6 ($49.91) | 8 ($33.93) |
 | Claude Opus 5.6 | 14 ($4.55) | 6 ($22.85) | 10 ($7.49) |
 | Claude Sonnet 5.6 | 14 ($2.86) | 6 ($13.63) | 11 ($5.37) |
-| Claude Haiku 5.5 | 20 ($0.22) | 16 ($0.99) | 15 ($0.79) |
 | Muse Glimmer 1.5 30B | 18 | 9 | 11 |
 | Qwen4 35B-A3B | 17 | 13 | 15 |
 | Qwen3.8 Flash-Next | 14 | 16 | 19 |
+| Claude Haiku 5.5 | 20 ($0.22) | 16 ($0.99) | 15 ($0.79) |
 | Gemma 4 31B | 18 | 35 | 17 |
 | Gemma 4 26B-A4B | 18 | 37 | 21 |
 | Gemma 4 12B | 24 | 44 | 25 |
 | Gemma 4 E4B | 52 | 77 | 51 |
 | LFM3 Omni 2B | 80 | 78 | 80 |
 
-With 163 alarms, a difference of a few mistakes can be luck.
+With 163 alarms, a difference of a few mistakes can be luck. The [results](results) folder has these tables as CSV files, with the settings of each tracker.
+
+## Quick start
+
+```bash
+git clone https://github.com/DVSGlobal/wrong-way-detection-eval
+cd wrong-way-detection-eval
+pip install -e .
+wrongway evaluate    # recomputes the results from the published answers
+```
+
+The data downloads itself from Hugging Face the first time. The rest needs a few more packages:
+
+```bash
+pip install -e ".[trackers]" && wrongway evaluate --tracker bot_sort         # scores a tracker
+pip install -e ".[models]"   && wrongway evaluate --model claude-opus-5-6    # scores a vision model
+pip install -e ".[video]"    && wrongway run street.mp4                      # the whole system on a video
+```
+
+There is more about [testing your own model or tracker](docs/test-your-own.md) and about [using it on your own video](docs/your-own-video.md).
 
 ## How it works
 
-1. `detect.py` finds the vehicles with [RF-DETR medium](https://huggingface.co/Roboflow/rf-detr-medium), five frames a second.
-2. `tracking.py` links the boxes into paths with [BoT-SORT](https://github.com/NirAharon/BoT-SORT). At five frames a second a fast motorcycle barely overlaps itself, so we make every box three times as wide and tall before comparing, accept almost any overlap and ignore how sure the detector was. BoT-SORT can also compare how the vehicles look with AI, but that didn’t catch a single extra one.
-3. `rule.py` sets off the alarm when a vehicle moves against traffic by at least 15% of the picture’s width.
-4. `check.py` shows the vehicle to a vision model and asks which end is on the left side of the picture, its front or its rear. If the model isn’t sure (80% or less), it sees six frames.
+1. **[Detector](wrongway/detector.py).** [RF-DETR medium](https://huggingface.co/Roboflow/rf-detr-medium) finds the vehicles, five frames a second.
+2. **[Tracker](wrongway/trackers/bot_sort.py).** [BoT-SORT](https://github.com/NirAharon/BoT-SORT) links the boxes into paths. At five frames a second a fast motorcycle barely overlaps itself, so we make every box three times as wide and tall before comparing, accept almost any overlap and ignore how sure the detector was.
+3. **[Alarm](wrongway/alarm.py).** It goes off when a vehicle moves against traffic by at least 15% of the picture’s width.
+4. **[Check](wrongway/checker.py).** A vision model sees the vehicle and says which end is on the left side of the picture, its front or its rear. If it isn’t sure (80% or less), it sees six frames. These are [the exact prompts](wrongway/prompts).
 
-## Test your own
+## Repository
 
-**A vision model.** This asks it about the same 163 alarms, with the same words, and adds it to the table:
-
-```bash
-python evaluate.py --model any-name --url http://127.0.0.1:8080
 ```
-
-It saves every answer, so you can stop it and run it again later. With Claude Opus 5.6 it costs about $4.50.
-
-**A tracker.**
-
-1. Write a file with a `follow(frames)` function. `first_tracker.py`, the one we wrote before moving to BoT-SORT, is a short example.
-2. Choose its settings on the first day: `python evaluate.py --tracker yours.py --tuning`
-3. Score it on the other days: `python evaluate.py --tracker yours.py`
-
-If yours does better, please open an issue and tell us.
-
-## Files
-
-| File | Contents |
-|---|---|
-| `evaluate.py` | Recomputes the results, and scores any vision model or tracker |
-| `run.py` | The whole system on a video file |
-| `detect.py`, `tracking.py`, `rule.py`, `check.py` | Its four steps |
-| `first_tracker.py` | The tracker we wrote first |
-
-## Good to know
-
-- The labels come from watching the full-resolution video, before any model was asked. If you think that one is wrong, please tell us.
-- We asked the Claude models through Claude Code, with its default effort. `check.py` uses the API, so its answers can vary a little.
-- The local models ran on llama.cpp with compressed weights. The dataset’s page lists the exact files.
+wrongway/          the system: detector, tracker, alarm and check
+├── trackers/      BoT-SORT, and the tracker we wrote first
+├── prompts/       the exact words that the vision models got
+└── evaluation/    scores models and trackers on the dataset
+docs/              how we measured, and how to test your own
+results/           every table, as CSV files
+tests/
+```
 
 ## Privacy
 
-There is no video here or in the dataset. In the pictures, everything outside the street is covered, and people and plates are blurred. The clips don’t say the date or the hour, because that would show the routines of the people who live there.
+In the pictures, everything outside the street is covered, and people and plates are blurred. The data doesn’t say the date or the hour of each clip, because that would show the routines of the people who live there.
 
 ## License
 
-- **Code:** Apache-2.0
-- **Data:** CC BY 4.0
-- `tracking.py` uses [Ultralytics](https://github.com/ultralytics/ultralytics), which is AGPL-3.0. Check its terms before you put this in a product.
+The code is Apache-2.0 and the data is CC BY 4.0. The tracker uses [Ultralytics](https://github.com/ultralytics/ultralytics), which is AGPL-3.0: check its terms before you put this in a product.
 
 Built by [DVSGlobal Lab](https://dvsglobal.ai), applied AI from Central America.
