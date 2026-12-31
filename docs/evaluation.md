@@ -2,7 +2,7 @@
 
 **The video.** 236 hours from one fixed camera over a one-way residential street, at five frames a second. The first day was only for choosing settings (`tuning`). The other days are for testing (`test`): 85 wrong-way vehicles in 8.8 days of video. The dataset has every moment with movement on the street, with people and plates covered.
 
-**The labels.** They come from watching the full-resolution video, before any model was asked. If you think that one is wrong, please open an issue.
+**The labels.** They come from watching the full-resolution video, before testing the models. If you think that one is wrong, please open an issue.
 
 **Trackers.** They all get the same boxes, from RF-DETR medium, and the same [alarm](../wrongway/alarm.py). We chose the settings of each one on the first day. A wrong-way vehicle counts as caught if it sets off the alarm. Any other alarm is a false one. `settings_tried`, in [trackers.csv](../results/trackers.csv), says how many combinations we tried. BoT-SORT, Deep OC-SORT and TrackTrack can also compare how the vehicles look, with AI. That didn’t catch a single extra one, so the main table has it off.
 
