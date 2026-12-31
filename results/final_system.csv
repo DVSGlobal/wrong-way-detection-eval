@@ -2,3 +2,4 @@ check,caught,wrong_way_total,false_alarms,false_alarms_per_day
 none,84,85,52,5.9
 claude-opus-5-6,83,85,6,0.68
 qwen4-35b-a3b,81,85,5,0.57
+muse-glimmer-1.5-30b,80,85,4,0.45

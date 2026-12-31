@@ -1,6 +1,6 @@
 # How we measured
 
-**The video.** 236 hours from one fixed camera over a one-way residential street, at five frames a second. The first day was only for choosing settings (`tuning`). The other days are for testing (`test`): 85 wrong-way vehicles in 8.8 days of video.
+**The video.** 236 hours from one fixed camera over a one-way residential street, at five frames a second. The first day was only for choosing settings (`tuning`). The other days are for testing (`test`): 85 wrong-way vehicles in 8.8 days of video. The dataset has every moment with movement on the street, with people and plates covered.
 
 **The labels.** They come from watching the full-resolution video, before any model was asked. If you think that one is wrong, please open an issue.
 

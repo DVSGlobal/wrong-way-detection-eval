@@ -12,7 +12,7 @@ from wrongway.evaluation.dataset import days_of_video, read
 
 QUESTIONS = ("one_photo", "six_frames")
 WAYS = (*QUESTIONS, "photo_then_six")  # the photo first, and six frames only if it isn't sure
-FINAL_SYSTEM = ("claude-opus-5-6", "qwen4-35b-a3b")  # the ones we tried on the whole system
+FINAL_SYSTEM = ("claude-opus-5-6", "qwen4-35b-a3b", "muse-glimmer-1.5-30b")  # on the whole system
 PRICES = {  # dollars per million tokens, input and output, December 2026
     "claude-fable-5-2": (8, 40),
     "claude-opus-5-6": (4, 20),

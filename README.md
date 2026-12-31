@@ -17,7 +17,8 @@ We tested it on 236 hours of video from one fixed camera over a one-way resident
 |---|---:|---:|
 | RF-DETR medium + BoT-SORT | **84** of 85 | 5.9 |
 | RF-DETR medium + BoT-SORT + Claude Opus 5.6 | 83 of 85 | 0.7 |
-| RF-DETR medium + BoT-SORT + Qwen4 35B-A3B, on our own GPU | 81 of 85 | **0.6** |
+| RF-DETR medium + BoT-SORT + Qwen4 35B-A3B, on our own GPU | 81 of 85 | 0.6 |
+| RF-DETR medium + BoT-SORT + Muse Glimmer 1.5 30B, on our own GPU | 80 of 85 | **0.5** |
 
 ### Trackers
 
@@ -95,7 +96,7 @@ tests/
 
 ## Privacy
 
-In the pictures, everything outside the street is covered, and people and plates are blurred. The data doesn’t say the date or the hour of each clip, because that would show the routines of the people who live there.
+In the pictures and the videos, everything outside the street is covered, and so are people and plates. If you see one that we missed, please open an issue. The data doesn’t say the date or the hour of each clip, because that would show the routines of the people who live there.
 
 ## License
 
